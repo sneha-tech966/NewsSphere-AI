@@ -1,0 +1,66 @@
+from abc import ABC, abstractmethod
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import feedparser
+import httpx
+
+
+@dataclass
+class IngestedItem:
+    title: str
+    url: str
+    excerpt: str
+    published_at: datetime
+    licensed_full_text: str | None = None
+
+
+class SourceAdapter(ABC):
+    """Pluggable interface for RSS feeds and licensed news APIs."""
+
+    @abstractmethod
+    def fetch(self, source_url: str, allows_full_text: bool = False) -> list[IngestedItem]:
+        raise NotImplementedError
+
+
+class RSSAdapter(SourceAdapter):
+    def fetch(self, source_url: str, allows_full_text: bool = False) -> list[IngestedItem]:
+        parsed = feedparser.parse(source_url)
+        items: list[IngestedItem] = []
+        for entry in parsed.entries[:25]:
+            excerpt = getattr(entry, "summary", "")[:500]
+            items.append(
+                IngestedItem(
+                    title=getattr(entry, "title", "Untitled"),
+                    url=getattr(entry, "link", ""),
+                    excerpt=excerpt,
+                    published_at=datetime.now(timezone.utc),
+                    licensed_full_text=excerpt if allows_full_text else None,
+                )
+            )
+        return [i for i in items if i.url]
+
+
+class LicensedAPIAdapter(SourceAdapter):
+    """Adapter for licensed JSON news APIs. Never scrapes paywalled pages."""
+
+    def fetch(self, source_url: str, allows_full_text: bool = False) -> list[IngestedItem]:
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.get(source_url)
+            resp.raise_for_status()
+            data = resp.json()
+
+        items: list[IngestedItem] = []
+        for row in data.get("articles", [])[:25]:
+            excerpt = (row.get("description") or "")[:500]
+            full_text = row.get("content") if allows_full_text else None
+            if row.get("url"):
+                items.append(
+                    IngestedItem(
+                        title=row.get("title", "Untitled"),
+                        url=row["url"],
+                        excerpt=excerpt,
+                        published_at=datetime.now(timezone.utc),
+                        licensed_full_text=full_text,
+                    )
+                )
+        return items

@@ -1,0 +1,69 @@
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.models.entities import Article, Category, Source, Summary
+from app.services.search import get_search_backend
+
+router = APIRouter(prefix="/api", tags=["articles"])
+
+
+def _serialize_article(article: Article, summary: Summary | None = None) -> dict:
+    return {
+        "id": article.id,
+        "title": article.title,
+        "url": article.url,
+        "excerpt": article.excerpt,
+        "category": article.category.name if article.category else None,
+        "category_slug": article.category.slug if article.category else None,
+        "publisher": article.source.name if article.source else None,
+        "allows_full_text": bool(article.source.allows_full_text) if article.source else False,
+        "licensed_full_text": article.licensed_full_text if (article.source and article.source.allows_full_text) else None,
+        "published_at": article.published_at.isoformat() if article.published_at else None,
+        "summary": {
+            "quick": summary.quick_summary,
+            "detailed": summary.detailed_explanation,
+            "provider": summary.provider_used,
+            "language": summary.language,
+        }
+        if summary
+        else None,
+    }
+
+
+@router.get("/articles")
+def list_articles(
+    category: str | None = Query(default=None),
+    limit: int = Query(default=20, le=50),
+    db: Session = Depends(get_db),
+):
+    q = db.query(Article).join(Category).join(Source)
+    if category:
+        q = q.filter(Category.slug == category)
+    articles = q.order_by(Article.published_at.desc()).limit(limit).all()
+    return [_serialize_article(a, a.summaries[0] if a.summaries else None) for a in articles]
+
+
+@router.get("/articles/{article_id}")
+def get_article(article_id: int, language: str = "en", db: Session = Depends(get_db)):
+    article = db.query(Article).filter(Article.id == article_id).first()
+    if not article:
+        raise HTTPException(status_code=404, detail="Article not found")
+    summary = (
+        db.query(Summary)
+        .filter(Summary.article_id == article.id, Summary.language == language)
+        .first()
+    )
+    return _serialize_article(article, summary)
+
+
+@router.get("/search")
+def search_articles(
+    q: str = Query(default=""),
+    category: str | None = Query(default=None),
+    publisher: str | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    backend = get_search_backend()
+    results = backend.search(db, query=q, category_slug=category, publisher=publisher)
+    return [_serialize_article(a, a.summaries[0] if a.summaries else None) for a in results]
