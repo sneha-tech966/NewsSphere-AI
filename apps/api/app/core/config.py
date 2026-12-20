@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     CLERK_SECRET_KEY: str = ""
     CLERK_JWKS_URL: str = ""
 
-    DEFAULT_AI_PROVIDER: str = "mock"
+    DEFAULT_AI_PROVIDER: str = "gemini"
+    GEMINI_API_KEY: str = ""
     OLLAMA_BASE_URL: str = ""
 
     @property

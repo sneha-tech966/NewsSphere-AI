@@ -18,6 +18,7 @@ ALLOWED_PROVIDERS = {
     "perplexity",
     "mistral",
     "ollama",
+    "other",
 }
 
 

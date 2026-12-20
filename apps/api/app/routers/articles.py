@@ -3,9 +3,40 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.models.entities import Article, Category, Source, Summary
+from app.services.ingestion.pipeline import run_source_ingestion
 from app.services.search import get_search_backend
 
 router = APIRouter(prefix="/api", tags=["articles"])
+
+DEFAULT_LIVE_FEEDS = [
+    ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
+    ("BBC Business", "https://feeds.bbci.co.uk/news/business/rss.xml"),
+    ("BBC Technology", "https://feeds.bbci.co.uk/news/technology/rss.xml"),
+    ("BBC Science & Environment", "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml"),
+    ("BBC Health", "https://feeds.bbci.co.uk/news/health/rss.xml"),
+    ("BBC Education", "https://feeds.bbci.co.uk/news/education/rss.xml"),
+    ("BBC Entertainment", "https://feeds.bbci.co.uk/news/entertainment_and_arts/rss.xml"),
+    ("BBC Sport", "https://feeds.bbci.co.uk/sport/rss.xml"),
+    ("The Hindu National", "https://www.thehindu.com/news/national/feeder/default.rss"),
+    ("The Hindu Economy", "https://www.thehindu.com/business/Economy/feeder/default.rss"),
+    ("The Hindu Opinion", "https://www.thehindu.com/opinion/feeder/default.rss"),
+    ("The Hindu Editorial", "https://www.thehindu.com/opinion/editorial/feeder/default.rss"),
+    ("MIT Technology Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed"),
+]
+
+
+def _ensure_live_articles(db: Session) -> None:
+    existing_urls = {s.url for s in db.query(Source).all()}
+    for name, url in DEFAULT_LIVE_FEEDS:
+        if url in existing_urls:
+            continue
+        src = Source(name=name, adapter_type="rss", url=url, allows_full_text=False, is_active=True)
+        db.add(src)
+        db.flush()
+        try:
+            run_source_ingestion(db, src)
+        except Exception:
+            continue
 
 
 def _serialize_article(article: Article, summary: Summary | None = None) -> dict:
@@ -37,6 +68,7 @@ def list_articles(
     limit: int = Query(default=20, le=50),
     db: Session = Depends(get_db),
 ):
+    _ensure_live_articles(db)
     q = db.query(Article).join(Category).join(Source)
     if category:
         q = q.filter(Category.slug == category)

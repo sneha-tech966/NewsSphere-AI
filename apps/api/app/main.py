@@ -29,6 +29,13 @@ app.add_middleware(
 @app.on_event("startup")
 def on_startup():
     Base.metadata.create_all(bind=engine)
+    from app.core.database import SessionLocal
+    from app.seed import CATEGORIES
+    with SessionLocal() as db:
+        for slug, name in CATEGORIES:
+            if not db.query(Category).filter(Category.slug == slug).first():
+                db.add(Category(slug=slug, name=name))
+        db.commit()
 
 
 @app.get("/health")
