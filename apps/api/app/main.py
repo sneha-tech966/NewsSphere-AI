@@ -19,7 +19,8 @@ app.include_router(settings_router)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins_list,
+    allow_origins=list(set(settings.cors_origins_list + ["https://news-sphere-ai.vercel.app"])),
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
