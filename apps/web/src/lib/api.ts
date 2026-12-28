@@ -103,7 +103,9 @@ export const FALLBACK_ARTICLES: ArticleItem[] = [
   },
 ];
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+const API_BASE = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000")
+  .trim()
+  .replace(/\/+$/, "");
 
 export async function fetchArticles(category?: string): Promise<ArticleItem[]> {
   const url =
