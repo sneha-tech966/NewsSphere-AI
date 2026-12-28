@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, Sparkles, Type, Bookmark } from "lucide-react";
+import { ArrowLeft, ExternalLink, Sparkles, Type, Bookmark, CheckCircle2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { ArticleChatbot } from "@/components/ArticleChatbot";
 import { AudioPlayer } from "@/components/AudioPlayer";
@@ -23,6 +23,7 @@ function ArticlePageContent() {
   const { readingMode, setReadingMode, fontSize, setFontSize } = useAppStore();
   const [article, setArticle] = useState<ArticleItem | null>(null);
   const [isSaved, setIsSaved] = useState(false);
+  const [isRead, setIsRead] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -226,6 +227,42 @@ function ArticlePageContent() {
                   </a>
                 </div>
               )}
+            </div>
+            <div className="mt-6 flex items-center justify-between border-t border-[#0B1F4D]/10 pt-5 font-sans">
+              <span className="text-xs text-[#3E4C63]">
+                Finished reading? Mark this story to count toward your daily streak.
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    const raw = localStorage.getItem("newssphere_reading_logs");
+                    const logs: { articleId: number; category: string; minutes: number; date: string }[] =
+                      raw ? JSON.parse(raw) : [];
+                    const today = new Date().toISOString().slice(0, 10);
+                    if (!logs.some((l) => l.articleId === article.id && l.date === today)) {
+                      logs.push({
+                        articleId: article.id,
+                        category: article.category || "General",
+                        minutes: 2,
+                        date: today,
+                      });
+                      localStorage.setItem("newssphere_reading_logs", JSON.stringify(logs));
+                    }
+                    setIsRead(true);
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                  isRead
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-[#0A5CFF] text-white hover:bg-[#084CE0]"
+                }`}
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                {isRead ? "Marked as Read" : "Mark as Read"}
+              </button>
             </div>
             <VocabHelper />
           </article>

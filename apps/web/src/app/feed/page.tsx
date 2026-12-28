@@ -15,6 +15,7 @@ export default function FeedPage() {
   const [userInterests, setUserInterests] = useState<string[]>([]);
   const [articles, setArticles] = useState<ArticleItem[]>([]);
   const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [streakDays, setStreakDays] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,6 +30,29 @@ export default function FeedPage() {
       if (raw) {
         const list = JSON.parse(raw) as { article: ArticleItem }[];
         setSavedIds(list.map((i) => i.article.id));
+      }
+      const logsRaw = localStorage.getItem("newssphere_reading_logs");
+      if (logsRaw) {
+        const logs = JSON.parse(logsRaw) as { date: string }[];
+        const counts: Record<string, number> = {};
+        for (const l of logs) counts[l.date] = (counts[l.date] || 0) + 1;
+        const goal = (() => {
+          try {
+            const p = JSON.parse(localStorage.getItem("newssphere_prefs") || "{}");
+            return typeof p.dailyMinutes === "number" ? p.dailyMinutes : 5;
+          } catch {
+            return 5;
+          }
+        })();
+        let s = 0;
+        for (let i = 0; i < 365; i++) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = d.toISOString().slice(0, 10);
+          if ((counts[key] || 0) >= goal) s++;
+          else if (i > 0) break;
+        }
+        setStreakDays(s);
       }
     } catch {
       // ignore
@@ -99,7 +123,7 @@ export default function FeedPage() {
             </div>
             <div>
               <p className="text-xs font-medium text-[#3E4C63]">{t.dailyStreak}</p>
-              <p className="text-sm font-bold">{t.keepGoing}</p>
+              <p className="text-sm font-bold">{streakDays} days · {t.keepGoing}</p>
             </div>
           </div>
         </div>
