@@ -26,16 +26,22 @@ DEFAULT_LIVE_FEEDS = [
 
 
 def _ensure_live_articles(db: Session) -> None:
-    existing_urls = {s.url for s in db.query(Source).all()}
+    try:
+        existing_urls = {s.url for s in db.query(Source).all()}
+    except Exception:
+        db.rollback()
+        return
+
     for name, url in DEFAULT_LIVE_FEEDS:
         if url in existing_urls:
             continue
-        src = Source(name=name, adapter_type="rss", url=url, allows_full_text=False, is_active=True)
-        db.add(src)
-        db.flush()
         try:
+            src = Source(name=name, adapter_type="rss", url=url, allows_full_text=False, is_active=True)
+            db.add(src)
+            db.flush()
             run_source_ingestion(db, src)
         except Exception:
+            db.rollback()
             continue
 
 

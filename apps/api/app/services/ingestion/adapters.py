@@ -24,7 +24,10 @@ class SourceAdapter(ABC):
 
 class RSSAdapter(SourceAdapter):
     def fetch(self, source_url: str, allows_full_text: bool = False) -> list[IngestedItem]:
-        parsed = feedparser.parse(source_url)
+        with httpx.Client(timeout=5.0, follow_redirects=True) as client:
+            resp = client.get(source_url)
+            resp.raise_for_status()
+            parsed = feedparser.parse(resp.text)
         items: list[IngestedItem] = []
         for entry in parsed.entries[:25]:
             excerpt = getattr(entry, "summary", "")[:500]
