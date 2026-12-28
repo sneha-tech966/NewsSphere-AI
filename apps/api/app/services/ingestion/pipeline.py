@@ -2,6 +2,7 @@ from sqlalchemy.orm import Session
 
 from app.models.entities import Article, Category, Source
 from app.services.ingestion.adapters import IngestedItem, LicensedAPIAdapter, RSSAdapter
+from app.services.vector_store import vector_store
 
 CATEGORY_KEYWORDS: dict[str, list[str]] = {
     "ai": ["ai", "llm", "machine learning", "neural", "model", "openai", "gemini"],
@@ -65,6 +66,8 @@ def ingest_items(db: Session, source: Source, items: list[IngestedItem]) -> int:
             published_at=item.published_at,
         )
         db.add(article)
+        db.flush()
+        vector_store.index_article(article.id, article.title, article.excerpt, slug)
         existing_urls.add(item.url)
         recent_titles.append(item.title)
         added += 1

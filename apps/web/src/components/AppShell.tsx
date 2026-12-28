@@ -162,14 +162,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <NewsSphereLogo className="h-7 w-7" />
             <span className="text-base font-bold">NewsSphere AI</span>
           </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="rounded-lg p-2 hover:bg-[#E8F5FD]/50"
-          >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Select language"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+              className={`rounded-lg border px-2 py-1 text-xs font-semibold ${
+                isDark
+                  ? "border-slate-700 bg-slate-800 text-slate-100"
+                  : "border-[#0B1F4D]/15 bg-[#F4FAFF] text-[#0B1F4D]"
+              }`}
+            >
+              <option value="en">EN</option>
+              <option value="hi">हिं</option>
+              <option value="mr">म</option>
+            </select>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Toggle theme"
+              className="rounded-lg p-2 hover:bg-[#E8F5FD]/50"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">

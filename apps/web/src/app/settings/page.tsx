@@ -28,8 +28,10 @@ export default function SettingsPage() {
   const [customInterest, setCustomInterest] = useState("");
   const [showOtherInterest, setShowOtherInterest] = useState(false);
 
-  const [dailyMinutes, setDailyMinutes] = useState(10);
-  const [goalUnit, setGoalUnit] = useState<"minutes" | "articles">("minutes");
+  const [dailyMinutes, setDailyMinutes] = useState(5);
+  const [goalUnit, setGoalUnit] = useState<"minutes" | "articles">("articles");
+  const [goalLockedUntil, setGoalLockedUntil] = useState<number>(0);
+  const [isGoalLocked, setIsGoalLocked] = useState(false);
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const [reminderTime, setReminderTime] = useState("08:00");
   const [reminderFrequency, setReminderFrequency] = useState<"daily" | "weekdays" | "weekends">("daily");
@@ -56,6 +58,10 @@ export default function SettingsPage() {
         if (Array.isArray(p.interests)) setInterests(p.interests);
         if (typeof p.dailyMinutes === "number") setDailyMinutes(p.dailyMinutes);
         if (p.goalUnit) setGoalUnit(p.goalUnit);
+        if (typeof p.goalLockedUntil === "number") {
+          setGoalLockedUntil(p.goalLockedUntil);
+          setIsGoalLocked(p.goalLockedUntil > Date.now());
+        }
         if (typeof p.notificationsEnabled === "boolean")
           setNotificationsEnabled(p.notificationsEnabled);
         if (p.reminderTime) setReminderTime(p.reminderTime);
@@ -104,10 +110,16 @@ export default function SettingsPage() {
       }
     }
 
+    const nextLock =
+      goalLockedUntil > Date.now()
+        ? goalLockedUntil
+        : Date.now() + 24 * 60 * 60 * 1000;
+
     const prefs = {
       interests,
       dailyMinutes,
       goalUnit,
+      goalLockedUntil: nextLock,
       notificationsEnabled,
       reminderTime,
       reminderFrequency,
@@ -120,6 +132,15 @@ export default function SettingsPage() {
       useOwnKey,
     };
     localStorage.setItem("newssphere_prefs", JSON.stringify(prefs));
+    try {
+      const uRaw = localStorage.getItem("newssphere_user");
+      if (uRaw) {
+        const u = JSON.parse(uRaw);
+        if (u?.email) localStorage.setItem(`newssphere_prefs_${u.email}`, JSON.stringify(prefs));
+      }
+    } catch {
+      // ignore
+    }
 
     try {
       const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
@@ -224,7 +245,14 @@ export default function SettingsPage() {
 
           {/* Reading Goal & Reminders */}
           <section className="ns-card p-6 text-[#0B1F4D] space-y-4">
-            <h2 className="text-base font-bold">Daily Reading Goal &amp; Reminders</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-base font-bold">Daily Reading Goal &amp; Reminders</h2>
+              {isGoalLocked && (
+                <span className="rounded-full bg-amber-50 px-3 py-1 text-[11px] font-semibold text-amber-700">
+                  Locked for 24h to protect streak fairness
+                </span>
+              )}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-sm font-medium">
                 <span>Daily goal:</span>
@@ -232,29 +260,32 @@ export default function SettingsPage() {
                   type="number"
                   min={1}
                   max={60}
+                  disabled={isGoalLocked}
                   value={dailyMinutes}
                   onChange={(e) => setDailyMinutes(Number(e.target.value))}
                   aria-label="Daily goal amount"
-                  className="w-16 rounded-lg border border-[#0B1F4D]/15 bg-[#F4FAFF] px-2 py-1 text-sm font-bold text-[#0A5CFF]"
+                  className="w-16 rounded-lg border border-[#0B1F4D]/15 bg-[#F4FAFF] px-2 py-1 text-sm font-bold text-[#0A5CFF] disabled:opacity-60"
                 />
                 <select
+                  disabled={isGoalLocked}
                   value={goalUnit}
                   onChange={(e) => setGoalUnit(e.target.value as "minutes" | "articles")}
                   aria-label="Goal unit"
-                  className="rounded-lg border border-[#0B1F4D]/15 bg-[#F4FAFF] px-2 py-1 text-xs font-semibold"
+                  className="rounded-lg border border-[#0B1F4D]/15 bg-[#F4FAFF] px-2 py-1 text-xs font-semibold disabled:opacity-60"
                 >
-                  <option value="minutes">min/day</option>
                   <option value="articles">articles/day</option>
+                  <option value="minutes">min/day</option>
                 </select>
               </div>
               <input
                 type="range"
                 min={1}
                 max={60}
+                disabled={isGoalLocked}
                 value={dailyMinutes}
                 onChange={(e) => setDailyMinutes(Number(e.target.value))}
                 aria-label="Daily goal slider"
-                className="w-40 accent-[#0A5CFF]"
+                className="w-40 accent-[#0A5CFF] disabled:opacity-60"
               />
             </div>
 

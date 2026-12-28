@@ -7,6 +7,7 @@ from app.core.auth import get_current_user
 from app.core.database import get_db
 from app.models.entities import Article, User
 from app.services.ai_provider import get_ai_provider
+from app.services.vector_store import vector_store
 
 router = APIRouter(prefix="/api", tags=["chat"])
 
@@ -32,16 +33,25 @@ def stream_article_chat(
         .limit(2)
         .all()
     )
-    provider = get_ai_provider("mock")
+    chroma_titles = vector_store.query_related(f"{article.title} {payload.prompt}", n_results=2)
+    related_titles = list(dict.fromkeys([r.title for r in related] + chroma_titles))
+
+    try:
+        provider = get_ai_provider("gemini")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     def event_stream():
-        for chunk in provider.stream_chat(
-            article_title=article.title,
-            article_excerpt=article.excerpt,
-            user_prompt=payload.prompt,
-            related_titles=[r.title for r in related],
-        ):
-            yield f"data: {chunk}\n\n"
+        try:
+            for chunk in provider.stream_chat(
+                article_title=article.title,
+                article_excerpt=article.excerpt,
+                user_prompt=payload.prompt,
+                related_titles=related_titles,
+            ):
+                yield f"data: {chunk}\n\n"
+        except Exception as exc:
+            yield f"data: [AI Error: {str(exc)}]\n\n"
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(event_stream(), media_type="text/event-stream")

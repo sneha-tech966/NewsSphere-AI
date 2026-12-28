@@ -83,13 +83,20 @@ export default function AuthPage() {
       return;
     }
 
+    const userEmail = email || "reader@newssphere.ai";
     localStorage.setItem(
       "newssphere_user",
       JSON.stringify({
-        email: email || "reader@newssphere.ai",
-        name: name || email.split("@")[0] || "Reader",
+        email: userEmail,
+        name: name || userEmail.split("@")[0] || "Reader",
       })
     );
+    const perUserPrefs = localStorage.getItem(`newssphere_prefs_${userEmail}`);
+    if (perUserPrefs) {
+      localStorage.setItem("newssphere_prefs", perUserPrefs);
+      router.push("/feed");
+      return;
+    }
     const hasPrefs = Boolean(localStorage.getItem("newssphere_prefs"));
     router.push(!hasPrefs ? "/settings?onboarding=1" : "/feed");
   }

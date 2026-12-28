@@ -99,16 +99,39 @@ export function Navbar() {
           </Link>
         </div>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-xl p-2 text-[#0B1F4D] hover:bg-white/60 md:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A5CFF]"
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
-        >
-          {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        {/* Mobile controls + menu button */}
+        <div className="flex items-center gap-2 md:hidden">
+          <div className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 border border-[#0B1F4D]/10">
+            <Globe className="h-3.5 w-3.5 text-[#0A5CFF]" aria-hidden="true" />
+            <select
+              aria-label="Select language"
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+              className="bg-transparent text-xs font-semibold text-[#0B1F4D] focus:outline-none"
+            >
+              <option value="en">EN</option>
+              <option value="hi">हिं</option>
+              <option value="mr">म</option>
+            </select>
+          </div>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle dark mode"
+            className="rounded-full bg-white/80 p-2 text-[#0B1F4D] border border-[#0B1F4D]/10"
+          >
+            {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center rounded-xl p-2 text-[#0B1F4D] hover:bg-white/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0A5CFF]"
+            aria-expanded={mobileOpen}
+            aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
+          >
+            {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
       </nav>
 
       {/* Mobile drawer */}
