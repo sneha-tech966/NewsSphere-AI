@@ -8,7 +8,9 @@ from app.core.database import Base, engine, get_db
 from app.models.entities import Category, User
 from app.routers.articles import router as articles_router
 from app.routers.chat import router as chat_router
+from app.routers.quizzes import router as quizzes_router
 from app.routers.settings import router as settings_router
+from app.routers.timelines import router as timelines_router
 
 settings = get_settings()
 
@@ -16,6 +18,8 @@ app = FastAPI(title=settings.APP_NAME, version="1.0.0")
 app.include_router(articles_router)
 app.include_router(chat_router)
 app.include_router(settings_router)
+app.include_router(timelines_router)
+app.include_router(quizzes_router)
 
 app.add_middleware(
     CORSMiddleware,

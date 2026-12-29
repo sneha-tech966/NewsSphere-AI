@@ -20,6 +20,12 @@ export const metadata: Metadata = {
   title: "NewsSphere AI — Read. Understand. Remember.",
   description:
     "An AI-powered news learning platform for students, professionals, exam aspirants, and older readers. Understand the news clearly and build a daily reading habit.",
+  openGraph: {
+    title: "NewsSphere AI — Read. Understand. Remember.",
+    description:
+      "Turn daily headlines into 1-minute briefs, deep context, and interactive quizzes.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

@@ -3,11 +3,17 @@
 :root {
   --ns-bg: #E8F5FD;
   --ns-surface: #FFFFFF;
+  --ns-surface-tint: #F4FAFF;
   --ns-navy: #0B1F4D;
   --ns-blue: #0A5CFF;
   --ns-muted: #3E4C63;
-  --ns-border: rgba(11, 31, 77, 0.08);
-  --ns-shadow: 0 18px 45px -18px rgba(10, 92, 255, 0.16), 0 6px 18px -6px rgba(11, 31, 77, 0.06);
+  --ns-border: rgba(11, 31, 77, 0.09);
+  --ns-radius-md: 12px;
+  --ns-radius-lg: 16px;
+  --ns-radius-pill: 9999px;
+  --ns-shadow-sm: 0 2px 8px -2px rgba(11, 31, 77, 0.06);
+  --ns-shadow: 0 16px 40px -16px rgba(10, 92, 255, 0.14), 0 4px 14px -4px rgba(11, 31, 77, 0.06);
+  --ns-shadow-lg: 0 24px 56px -18px rgba(11, 31, 77, 0.18);
 }
 
 [data-theme="dark"] {

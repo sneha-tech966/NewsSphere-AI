@@ -94,11 +94,8 @@ export default function AuthPage() {
     const perUserPrefs = localStorage.getItem(`newssphere_prefs_${userEmail}`);
     if (perUserPrefs) {
       localStorage.setItem("newssphere_prefs", perUserPrefs);
-      router.push("/feed");
-      return;
     }
-    const hasPrefs = Boolean(localStorage.getItem("newssphere_prefs"));
-    router.push(!hasPrefs ? "/settings?onboarding=1" : "/feed");
+    router.push("/settings?onboarding=1");
   }
 
   return (
@@ -150,7 +147,7 @@ export default function AuthPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="mt-6 space-y-4">
           {mode === "signup" && (
             <div>
               <label className="block text-xs font-semibold mb-1">Full name</label>
@@ -170,6 +167,7 @@ export default function AuthPage() {
             <input
               type="email"
               required
+              autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -193,6 +191,7 @@ export default function AuthPage() {
             <input
               type="password"
               required
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"

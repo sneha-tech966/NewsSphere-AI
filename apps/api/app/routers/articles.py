@@ -1,3 +1,4 @@
+import time
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -7,6 +8,9 @@ from app.services.ingestion.pipeline import run_source_ingestion
 from app.services.search import get_search_backend
 
 router = APIRouter(prefix="/api", tags=["articles"])
+
+_LAST_INGEST_TS: float = 0.0
+_INGEST_INTERVAL_SECONDS = 900  # Refresh live RSS feeds every 15 minutes
 
 DEFAULT_LIVE_FEEDS = [
     ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
@@ -26,19 +30,25 @@ DEFAULT_LIVE_FEEDS = [
 
 
 def _ensure_live_articles(db: Session) -> None:
+    global _LAST_INGEST_TS
+    now = time.time()
+    if now - _LAST_INGEST_TS < _INGEST_INTERVAL_SECONDS:
+        return
+    _LAST_INGEST_TS = now
+
     try:
-        existing_urls = {s.url for s in db.query(Source).all()}
+        existing_sources = {s.url: s for s in db.query(Source).all()}
     except Exception:
         db.rollback()
         return
 
     for name, url in DEFAULT_LIVE_FEEDS:
-        if url in existing_urls:
-            continue
         try:
-            src = Source(name=name, adapter_type="rss", url=url, allows_full_text=False, is_active=True)
-            db.add(src)
-            db.flush()
+            src = existing_sources.get(url)
+            if not src:
+                src = Source(name=name, adapter_type="rss", url=url, allows_full_text=False, is_active=True)
+                db.add(src)
+                db.flush()
             run_source_ingestion(db, src)
         except Exception:
             db.rollback()

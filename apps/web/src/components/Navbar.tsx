@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Menu, X, Moon, Sun, Globe } from "lucide-react";
 import { useAppStore, type LanguageCode } from "@/store/useAppStore";
@@ -33,8 +33,25 @@ export function NewsSphereLogo({ className = "h-8 w-8" }: { className?: string }
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const { theme, toggleTheme, language, setLanguage } = useAppStore();
   const t = TRANSLATIONS[language];
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
 
   const navLinks = [
     { label: t.navFeatures, href: "#features" },
@@ -44,7 +61,11 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#0B1F4D]/8 bg-[#E8F5FD]/85 backdrop-blur-md">
+    <header
+      className={`sticky top-0 z-40 bg-[#E8F5FD]/85 backdrop-blur-md transition-colors ${
+        scrolled ? "border-b border-[#0B1F4D]/10 shadow-xs" : "border-b border-transparent"
+      }`}
+    >
       <nav
         className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8"
         aria-label="Primary navigation"

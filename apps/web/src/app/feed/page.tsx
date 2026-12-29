@@ -33,26 +33,32 @@ export default function FeedPage() {
       }
       const logsRaw = localStorage.getItem("newssphere_reading_logs");
       if (logsRaw) {
-        const logs = JSON.parse(logsRaw) as { date: string }[];
-        const counts: Record<string, number> = {};
-        for (const l of logs) counts[l.date] = (counts[l.date] || 0) + 1;
-        const goal = (() => {
-          try {
-            const p = JSON.parse(localStorage.getItem("newssphere_prefs") || "{}");
-            return typeof p.dailyMinutes === "number" ? p.dailyMinutes : 5;
-          } catch {
-            return 5;
+        const logs = JSON.parse(logsRaw) as { date: string; loggedAt?: number }[];
+        const lastReadAt = logs.reduce((max, l) => Math.max(max, l.loggedAt || new Date(l.date).getTime()), 0);
+        const within24h = Date.now() - lastReadAt <= 24 * 60 * 60 * 1000;
+        if (!within24h) {
+          setStreakDays(0);
+        } else {
+          const counts: Record<string, number> = {};
+          for (const l of logs) counts[l.date] = (counts[l.date] || 0) + 1;
+          const goal = (() => {
+            try {
+              const p = JSON.parse(localStorage.getItem("newssphere_prefs") || "{}");
+              return typeof p.dailyMinutes === "number" ? p.dailyMinutes : 5;
+            } catch {
+              return 5;
+            }
+          })();
+          let s = 0;
+          for (let i = 0; i < 365; i++) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const key = d.toISOString().slice(0, 10);
+            if ((counts[key] || 0) >= goal) s++;
+            else if (i > 0) break;
           }
-        })();
-        let s = 0;
-        for (let i = 0; i < 365; i++) {
-          const d = new Date();
-          d.setDate(d.getDate() - i);
-          const key = d.toISOString().slice(0, 10);
-          if ((counts[key] || 0) >= goal) s++;
-          else if (i > 0) break;
+          setStreakDays(s);
         }
-        setStreakDays(s);
       }
     } catch {
       // ignore

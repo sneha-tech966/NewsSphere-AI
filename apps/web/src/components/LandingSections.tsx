@@ -16,6 +16,7 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { NewsSphereLogo } from "./Navbar";
+import { RevealSection } from "./ui";
 import { TRANSLATIONS } from "@/lib/i18n";
 import { useAppStore } from "@/store/useAppStore";
 
@@ -77,6 +78,62 @@ export function LandingSections() {
 
   return (
     <>
+      {/* 0. Social Proof Strip (Placeholder) */}
+      <div className="border-y border-[#0B1F4D]/8 bg-white py-5">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#3E4C63]">
+            Built for readers of (sample sources)
+          </span>
+          <div className="flex flex-wrap items-center gap-6 text-xs font-bold tracking-wide text-[#0B1F4D]/70">
+            <span>NATIONAL DAILIES</span>
+            <span>GLOBAL WIRES</span>
+            <span>TECH JOURNALS</span>
+            <span>POLICY BRIEFS</span>
+          </div>
+        </div>
+      </div>
+
+      {/* 0.5 How It Works (3 numbered steps) */}
+      <RevealSection className="py-16 sm:py-24 bg-[#F4FAFF] border-b border-[#0B1F4D]/8">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#0A5CFF]">
+              How it works
+            </span>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
+              From headline to lasting understanding in 3 steps
+            </h2>
+          </div>
+          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {[
+              {
+                step: "01",
+                title: "Pick your topics & pace",
+                desc: "Choose from 14 categories, set a daily reading goal, and pick English, Hindi, or Marathi.",
+              },
+              {
+                step: "02",
+                title: "Read at your depth",
+                desc: "Start with a 1-minute Quick Summary, expand to a 5–8 minute explainer, or ask AI for context.",
+              },
+              {
+                step: "03",
+                title: "Test & retain",
+                desc: "Take a quick recall quiz from stories you read and watch your streak grow.",
+              },
+            ].map((item) => (
+              <div key={item.step} className="ns-card p-6">
+                <span className="text-xs font-extrabold text-[#0A5CFF]">{item.step}</span>
+                <h3 className="mt-2 text-lg font-bold text-[#0B1F4D]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#3E4C63] max-w-[65ch]">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </RevealSection>
+
       {/* 1. Three Reading Modes */}
       <section id="reading-modes" className="py-20 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -324,7 +381,53 @@ export function LandingSections() {
         </div>
       </section>
 
-      {/* 5. Closing CTA */}
+      {/* 5. FAQ Accordion */}
+      <RevealSection className="bg-[#F4FAFF] py-16 sm:py-24 border-t border-[#0B1F4D]/8">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-center text-3xl font-extrabold tracking-tight text-[#0B1F4D]">
+            Frequently asked questions
+          </h2>
+          <div className="mt-8 space-y-3">
+            {[
+              {
+                q: "Where do the news articles come from?",
+                a: "NewsSphere AI ingests stories from public RSS feeds and licensed news APIs. Every summary links directly to the original publisher.",
+              },
+              {
+                q: "Which languages are supported?",
+                a: "The interface and AI summaries support English, Hindi, and Marathi, with an extensible i18n architecture for more languages.",
+              },
+              {
+                q: "Is NewsSphere AI free to use?",
+                a: "Yes. You can start reading free with our default AI provider, or optionally connect your own API key in Settings.",
+              },
+              {
+                q: "How is my privacy and API key protected?",
+                a: "User-supplied API keys are encrypted at rest with Fernet, never logged, and never returned to the browser.",
+              },
+              {
+                q: "Does the AI invent facts?",
+                a: "No. Our RAG pipeline grounds answers in the open article and related coverage, separating fact from interpretation and citing sources.",
+              },
+            ].map((item) => (
+              <details
+                key={item.q}
+                className="ns-card group p-5 text-[#0B1F4D]"
+              >
+                <summary className="cursor-pointer list-none font-semibold text-sm flex items-center justify-between">
+                  {item.q}
+                  <span className="text-[#0A5CFF] text-lg leading-none group-open:rotate-45 transition-transform">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-sm leading-relaxed text-[#3E4C63]">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </RevealSection>
+
+      {/* 6. Closing CTA */}
       <section className="bg-white py-16 border-t border-[#0B1F4D]/8">
         <div className="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
           <h2 className="text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
@@ -346,25 +449,50 @@ export function LandingSections() {
         </div>
       </section>
 
-      {/* 6. Footer */}
-      <footer id="languages" className="border-t border-[#0B1F4D]/10 bg-[#F4FAFF] py-12">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <NewsSphereLogo className="h-8 w-8" />
+      {/* 7. Full Footer */}
+      <footer id="languages" className="border-t border-[#0B1F4D]/10 bg-[#F4FAFF] py-14">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div>
-              <p className="text-base font-bold text-[#0B1F4D]">NewsSphere AI</p>
-              <p className="text-xs font-medium text-[#3E4C63]">Read. Understand. Remember.</p>
+              <div className="flex items-center gap-2.5">
+                <NewsSphereLogo className="h-8 w-8" />
+                <span className="text-base font-bold text-[#0B1F4D]">NewsSphere AI</span>
+              </div>
+              <p className="mt-2 text-xs font-medium text-[#3E4C63]">
+                Read. Understand. Remember.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F4D]">Product</h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#3E4C63]">
+                <li><a href="#reading-modes" className="hover:text-[#0B1F4D]">Reading modes</a></li>
+                <li><a href="#ai-demo" className="hover:text-[#0B1F4D]">AI Assistant</a></li>
+                <li><a href="#catch-up" className="hover:text-[#0B1F4D]">Catch-up &amp; Timelines</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F4D]">Company</h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#3E4C63]">
+                <li><a href="#features" className="hover:text-[#0B1F4D]">About</a></li>
+                <li><a href="#reading-modes" className="hover:text-[#0B1F4D]">Sources &amp; Licensing</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#0B1F4D]">Legal &amp; Access</h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#3E4C63]">
+                <li><span>Privacy: Keys encrypted at rest</span></li>
+                <li><span>English, हिन्दी &amp; मराठी</span></li>
+                <li><span>WCAG 2.1 AA Accessible</span></li>
+              </ul>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[#3E4C63]">
-            <span>About: NewsSphere AI</span>
-            <span>Sources: Licensed RSS &amp; Official Publishers</span>
-            <span>Privacy: Keys encrypted at rest, never logged</span>
-            <span>·</span>
-            <span>English, हिन्दी &amp; मराठी</span>
-            <span>·</span>
-            <span>WCAG 2.1 AA</span>
+          <div className="mt-10 border-t border-[#0B1F4D]/10 pt-6 text-xs text-[#3E4C63] flex flex-wrap justify-between gap-2">
+            <span>© 2026 NewsSphere AI. All rights reserved.</span>
+            <span>Built for students, professionals, and curious readers.</span>
           </div>
         </div>
       </footer>

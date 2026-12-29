@@ -37,14 +37,15 @@ class PostgresSearchBackend(SearchBackend):
             stmt = stmt.filter(Source.name.ilike(f"%{publisher}%"))
 
         if query.strip():
-            dialect = db.bind.dialect.name if db.bind else "sqlite"
-            if dialect == "postgresql":
-                ts_query = func.plainto_tsquery("english", query)
-                ts_vector = func.to_tsvector("english", Article.title + " " + Article.excerpt)
-                stmt = stmt.filter(ts_vector.op("@@")(ts_query))
-            else:
-                pattern = f"%{query.strip()}%"
-                stmt = stmt.filter(or_(Article.title.ilike(pattern), Article.excerpt.ilike(pattern)))
+            words = [w.strip() for w in query.strip().split() if len(w.strip()) >= 2]
+            if not words:
+                words = [query.strip()]
+            word_filters = []
+            for w in words:
+                pattern = f"%{w}%"
+                word_filters.append(Article.title.ilike(pattern))
+                word_filters.append(Article.excerpt.ilike(pattern))
+            stmt = stmt.filter(or_(*word_filters))
 
         return stmt.order_by(Article.published_at.desc()).limit(limit).all()
 

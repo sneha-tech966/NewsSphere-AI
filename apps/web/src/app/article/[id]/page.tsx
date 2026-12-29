@@ -246,7 +246,8 @@ function ArticlePageContent() {
                         category: article.category || "General",
                         minutes: 2,
                         date: today,
-                      });
+                        loggedAt: Date.now(),
+                      } as never);
                       localStorage.setItem("newssphere_reading_logs", JSON.stringify(logs));
                     }
                     setIsRead(true);

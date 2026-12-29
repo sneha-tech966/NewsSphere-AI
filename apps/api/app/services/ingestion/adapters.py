@@ -1,8 +1,19 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import html
+import re
 import feedparser
 import httpx
+
+
+def clean_text(raw: str) -> str:
+    """Decode HTML entities (e.g. &#8230;) and strip HTML tags."""
+    if not raw:
+        return ""
+    unescaped = html.unescape(raw)
+    stripped = re.sub(r"<[^>]+>", " ", unescaped)
+    return re.sub(r"\s+", " ", stripped).strip()
 
 
 @dataclass
@@ -30,10 +41,11 @@ class RSSAdapter(SourceAdapter):
             parsed = feedparser.parse(resp.text)
         items: list[IngestedItem] = []
         for entry in parsed.entries[:25]:
-            excerpt = getattr(entry, "summary", "")[:500]
+            excerpt = clean_text(getattr(entry, "summary", ""))[:500]
+            title = clean_text(getattr(entry, "title", "Untitled"))
             items.append(
                 IngestedItem(
-                    title=getattr(entry, "title", "Untitled"),
+                    title=title,
                     url=getattr(entry, "link", ""),
                     excerpt=excerpt,
                     published_at=datetime.now(timezone.utc),

@@ -9,6 +9,7 @@ interface ReadingLogEntry {
   category: string;
   minutes: number;
   date: string;
+  loggedAt?: number;
 }
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -42,8 +43,11 @@ export default function AnalyticsPage() {
   for (const l of logs) {
     countsByDate[l.date] = (countsByDate[l.date] || 0) + 1;
   }
+  const lastReadAt = logs.reduce((max, l) => Math.max(max, l.loggedAt || new Date(l.date).getTime()), 0);
+  const within24h = todayStr ? Date.now() - lastReadAt <= 24 * 60 * 60 * 1000 : false;
+
   let streak = 0;
-  if (todayStr) {
+  if (todayStr && within24h) {
     const baseDate = new Date(todayStr);
     for (let i = 0; i < 365; i++) {
       const d = new Date(baseDate);
