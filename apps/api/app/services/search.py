@@ -42,9 +42,15 @@ class PostgresSearchBackend(SearchBackend):
                 words = [query.strip()]
             word_filters = []
             for w in words:
-                pattern = f"%{w}%"
-                word_filters.append(Article.title.ilike(pattern))
-                word_filters.append(Article.excerpt.ilike(pattern))
+                if len(w) <= 3:
+                    # Short acronyms like "AI" should match whole words, not "said" or "detail"
+                    for pat in (f"% {w} %", f"{w} %", f"% {w}", f"% {w}.%", f"% {w},%"):
+                        word_filters.append(Article.title.ilike(pat))
+                        word_filters.append(Article.excerpt.ilike(pat))
+                else:
+                    pattern = f"%{w}%"
+                    word_filters.append(Article.title.ilike(pattern))
+                    word_filters.append(Article.excerpt.ilike(pattern))
             stmt = stmt.filter(or_(*word_filters))
 
         return stmt.order_by(Article.published_at.desc()).limit(limit).all()

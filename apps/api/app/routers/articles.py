@@ -1,5 +1,5 @@
 import time
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -81,11 +81,15 @@ def _serialize_article(article: Article, summary: Summary | None = None) -> dict
 
 @router.get("/articles")
 def list_articles(
+    background_tasks: BackgroundTasks,
     category: str | None = Query(default=None),
     limit: int = Query(default=150, le=300),
     db: Session = Depends(get_db),
 ):
-    _ensure_live_articles(db)
+    if db.query(Article).count() == 0:
+        _ensure_live_articles(db)
+    else:
+        background_tasks.add_task(_ensure_live_articles, db)
     q = db.query(Article).join(Category).join(Source)
     if category:
         q = q.filter(Category.slug == category)

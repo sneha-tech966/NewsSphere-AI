@@ -88,7 +88,7 @@ export function HeroSection() {
           </div>
 
           <h1
-            className="ns-enter-16 mt-6 text-4xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-5xl lg:text-[3.75rem] lg:leading-[1.08]"
+            className="ns-enter-16 mt-5 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl lg:text-[3rem] lg:leading-[1.1]"
             style={{ animationDelay: "80ms" }}
           >
             {t.heroTitlePrefix}{" "}
