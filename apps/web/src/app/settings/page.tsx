@@ -143,7 +143,9 @@ export default function SettingsPage() {
     }
 
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000")
+        .trim()
+        .replace(/\/+$/, "");
       const res = await fetch(`${apiBase}/api/settings/providers`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

@@ -75,7 +75,7 @@ export default function AuthPage() {
       }
       localStorage.setItem(
         "newssphere_registered_user",
-        JSON.stringify({ email, name })
+        JSON.stringify({ email: email.toLowerCase(), name, password })
       );
       setMode("signin");
       setPassword("");
@@ -83,7 +83,15 @@ export default function AuthPage() {
       return;
     }
 
-    const userEmail = email || "reader@newssphere.ai";
+    const userEmail = (email || "reader@newssphere.ai").toLowerCase();
+    const regRaw = localStorage.getItem("newssphere_registered_user");
+    if (regRaw) {
+      const reg = JSON.parse(regRaw);
+      if (reg.email === userEmail && reg.password && reg.password !== password) {
+        setError("Incorrect password. Please try again.");
+        return;
+      }
+    }
     localStorage.setItem(
       "newssphere_user",
       JSON.stringify({
