@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check, KeyRound, X } from "lucide-react";
+import { Check, KeyRound, X, Eye, EyeOff } from "lucide-react";
 import { NewsSphereLogo } from "@/components/Navbar";
 
 const COMMON_PASSWORDS = new Set([
@@ -58,6 +58,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -198,15 +199,25 @@ export default function AuthPage() {
                 </button>
               )}
             </div>
-            <input
-              type="password"
-              required
-              autoComplete="new-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-xl border border-[#0B1F4D]/15 bg-[#F4FAFF] px-3.5 py-2.5 text-sm"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full rounded-xl border border-[#0B1F4D]/15 bg-[#F4FAFF] px-3.5 py-2.5 pr-10 text-sm"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-2.5 text-[#3E4C63] hover:text-[#0B1F4D]"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
 
             {mode === "signup" && password.length > 0 && (
               <div className="mt-2.5 space-y-1.5 rounded-xl bg-[#F4FAFF] p-3 border border-[#0B1F4D]/10 text-[11px]">
