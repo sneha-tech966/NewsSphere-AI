@@ -41,7 +41,7 @@ class RSSAdapter(SourceAdapter):
             resp.raise_for_status()
             parsed = feedparser.parse(resp.text)
         items: list[IngestedItem] = []
-        for entry in parsed.entries[:25]:
+        for entry in parsed.entries:
             excerpt = clean_text(getattr(entry, "summary", ""))[:500]
             title = clean_text(getattr(entry, "title", "Untitled"))
             img = None

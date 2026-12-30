@@ -10,7 +10,7 @@ from app.services.search import get_search_backend
 router = APIRouter(prefix="/api", tags=["articles"])
 
 _LAST_INGEST_TS: float = 0.0
-_INGEST_INTERVAL_SECONDS = 900  # Refresh live RSS feeds every 15 minutes
+_INGEST_INTERVAL_SECONDS = 300  # Refresh live RSS feeds every 5 minutes
 
 DEFAULT_LIVE_FEEDS = [
     ("BBC World", "https://feeds.bbci.co.uk/news/world/rss.xml"),
@@ -82,7 +82,7 @@ def _serialize_article(article: Article, summary: Summary | None = None) -> dict
 @router.get("/articles")
 def list_articles(
     category: str | None = Query(default=None),
-    limit: int = Query(default=60, le=100),
+    limit: int = Query(default=150, le=300),
     db: Session = Depends(get_db),
 ):
     _ensure_live_articles(db)
