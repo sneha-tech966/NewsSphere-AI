@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Plus_Jakarta_Sans, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 
@@ -33,7 +34,8 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
+  const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+  const content = (
     <html
       lang="en"
       className={`${plusJakarta.variable} ${sourceSerif.variable} h-full antialiased scroll-smooth`}
@@ -43,4 +45,6 @@ export default function RootLayout({
       </body>
     </html>
   );
+
+  return hasClerk ? <ClerkProvider>{content}</ClerkProvider> : content;
 }

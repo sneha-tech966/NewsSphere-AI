@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { SignIn, SignUp } from "@clerk/nextjs";
 import { Check, KeyRound, X, Eye, EyeOff } from "lucide-react";
 import { NewsSphereLogo } from "@/components/Navbar";
 
@@ -107,6 +108,40 @@ export default function AuthPage() {
       localStorage.setItem("newssphere_prefs", perUserPrefs);
     }
     router.push("/settings?onboarding=1");
+  }
+
+  const hasClerk = Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY);
+
+  if (hasClerk) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-[#E8F5FD] px-4 py-10 gap-4">
+        <div className="flex rounded-full bg-white p-1 border border-[#0B1F4D]/10">
+          <button
+            type="button"
+            onClick={() => setMode("signin")}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
+              mode === "signin" ? "bg-[#0A5CFF] text-white" : "text-[#3E4C63]"
+            }`}
+          >
+            Sign in
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("signup")}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
+              mode === "signup" ? "bg-[#0A5CFF] text-white" : "text-[#3E4C63]"
+            }`}
+          >
+            Sign up
+          </button>
+        </div>
+        {mode === "signin" ? (
+          <SignIn routing="hash" forceRedirectUrl="/settings?onboarding=1" />
+        ) : (
+          <SignUp routing="hash" forceRedirectUrl="/settings?onboarding=1" />
+        )}
+      </div>
+    );
   }
 
   return (
