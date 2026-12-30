@@ -22,6 +22,7 @@ class IngestedItem:
     url: str
     excerpt: str
     published_at: datetime
+    image_url: str | None = None
     licensed_full_text: str | None = None
 
 
@@ -43,12 +44,20 @@ class RSSAdapter(SourceAdapter):
         for entry in parsed.entries[:25]:
             excerpt = clean_text(getattr(entry, "summary", ""))[:500]
             title = clean_text(getattr(entry, "title", "Untitled"))
+            img = None
+            if getattr(entry, "media_content", None):
+                img = entry.media_content[0].get("url")
+            elif getattr(entry, "media_thumbnail", None):
+                img = entry.media_thumbnail[0].get("url")
+            elif getattr(entry, "enclosures", None):
+                img = entry.enclosures[0].get("href")
             items.append(
                 IngestedItem(
                     title=title,
                     url=getattr(entry, "link", ""),
                     excerpt=excerpt,
                     published_at=datetime.now(timezone.utc),
+                    image_url=img,
                     licensed_full_text=excerpt if allows_full_text else None,
                 )
             )

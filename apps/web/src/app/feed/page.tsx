@@ -188,9 +188,18 @@ export default function FeedPage() {
             {articles.map((article) => (
               <article
                 key={article.id}
-                className="ns-card p-6 flex flex-col justify-between text-[#0B1F4D]"
+                className="ns-card overflow-hidden flex flex-col justify-between text-[#0B1F4D]"
               >
                 <div>
+                  {article.image_url && (
+                    <img
+                      src={article.image_url}
+                      alt={article.title}
+                      loading="lazy"
+                      className="h-44 w-full object-cover"
+                    />
+                  )}
+                  <div className="p-6">
                   <div className="flex items-center justify-between text-xs">
                     <span className="rounded-full bg-[#E8F5FD] px-2.5 py-1 font-semibold text-[#0A5CFF]">
                       {article.category}
@@ -206,9 +215,10 @@ export default function FeedPage() {
                   <p className="mt-2 text-sm leading-relaxed text-[#3E4C63]">
                     {article.excerpt}
                   </p>
+                  </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-[#0B1F4D]/8 pt-4">
+                <div className="px-6 pb-6 pt-4 flex items-center justify-between border-t border-[#0B1F4D]/8">
                   <a
                     href={article.url}
                     target="_blank"

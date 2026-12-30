@@ -157,13 +157,15 @@ def generate_quiz(payload: QuizGenerateRequest, db: Session = Depends(get_db)):
         else:
             q_text = f"Which statement best reflects the broader implication of '{title}'?"
 
+        cat_name = art.category.name if art.category else "current"
+        short_fact = (excerpt.split(".")[0].strip() or title)[:75].rstrip(".,;:")
         q_obj = QuizQuestionSchema(
             question=q_text,
             options=[
-                excerpt[:110] or title,
-                f"Policy makers postponed all decisions related to {art.category.name if art.category else 'the sector'}",
-                f"International observers rejected the findings reported by {pub}",
-                f"No measurable impact was recorded in recent {art.category.name if art.category else 'regional'} data",
+                f"{short_fact} in {cat_name.lower()} coverage.",
+                f"Officials paused all {cat_name.lower()} initiatives for review.",
+                f"Analysts dismissed the {cat_name.lower()} findings as inconclusive.",
+                f"Regulators reversed earlier {cat_name.lower()} guidelines this week.",
             ],
             correct_index=0,
             explanation=f"The article from {pub} explains this directly in its reporting.",

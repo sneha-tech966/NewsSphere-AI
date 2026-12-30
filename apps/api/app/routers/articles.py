@@ -60,6 +60,7 @@ def _serialize_article(article: Article, summary: Summary | None = None) -> dict
         "id": article.id,
         "title": article.title,
         "url": article.url,
+        "image_url": article.image_url,
         "excerpt": article.excerpt,
         "category": article.category.name if article.category else None,
         "category_slug": article.category.slug if article.category else None,
@@ -81,7 +82,7 @@ def _serialize_article(article: Article, summary: Summary | None = None) -> dict
 @router.get("/articles")
 def list_articles(
     category: str | None = Query(default=None),
-    limit: int = Query(default=20, le=50),
+    limit: int = Query(default=60, le=100),
     db: Session = Depends(get_db),
 ):
     _ensure_live_articles(db)

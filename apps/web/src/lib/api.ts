@@ -2,6 +2,7 @@ export interface ArticleItem {
   id: number;
   title: string;
   url: string;
+  image_url?: string | null;
   excerpt: string;
   category: string;
   category_slug: string;

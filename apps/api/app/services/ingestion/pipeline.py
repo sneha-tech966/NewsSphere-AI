@@ -61,6 +61,7 @@ def ingest_items(db: Session, source: Source, items: list[IngestedItem]) -> int:
             category_id=category_id,
             title=item.title,
             url=item.url,
+            image_url=item.image_url,
             excerpt=item.excerpt,
             licensed_full_text=item.licensed_full_text if source.allows_full_text else None,
             published_at=item.published_at,

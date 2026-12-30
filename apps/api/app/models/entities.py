@@ -72,6 +72,7 @@ class Article(Base):
     category_id: Mapped[int] = mapped_column(ForeignKey("categories.id"))
     title: Mapped[str] = mapped_column(String(512), index=True)
     url: Mapped[str] = mapped_column(String(1024), unique=True, index=True)
+    image_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
     excerpt: Mapped[str] = mapped_column(Text, default="")
     licensed_full_text: Mapped[str | None] = mapped_column(Text, nullable=True)
     published_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
