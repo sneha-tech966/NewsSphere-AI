@@ -73,24 +73,26 @@ export default function AuthPage() {
         setError("Please choose a stronger password that meets all requirements.");
         return;
       }
-      localStorage.setItem(
-        "newssphere_registered_user",
-        JSON.stringify({ email: email.toLowerCase(), name, password })
-      );
+      const cleanEmail = email.trim().toLowerCase();
+      const usersMap = JSON.parse(localStorage.getItem("newssphere_registered_users") || "{}");
+      usersMap[cleanEmail] = { email: cleanEmail, name, password };
+      localStorage.setItem("newssphere_registered_users", JSON.stringify(usersMap));
       setMode("signin");
       setPassword("");
       setNotice("Account created! Please sign in to continue.");
       return;
     }
 
-    const userEmail = (email || "reader@newssphere.ai").toLowerCase();
-    const regRaw = localStorage.getItem("newssphere_registered_user");
-    if (regRaw) {
-      const reg = JSON.parse(regRaw);
-      if (reg.email === userEmail && reg.password && reg.password !== password) {
-        setError("Incorrect password. Please try again.");
-        return;
-      }
+    const userEmail = email.trim().toLowerCase();
+    const usersMap = JSON.parse(localStorage.getItem("newssphere_registered_users") || "{}");
+    const reg = usersMap[userEmail];
+    if (!reg) {
+      setError("No account found for this email. Please sign up first.");
+      return;
+    }
+    if (reg.password !== password) {
+      setError("Incorrect password. Please try again.");
+      return;
     }
     localStorage.setItem(
       "newssphere_user",
