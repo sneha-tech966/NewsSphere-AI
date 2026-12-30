@@ -250,6 +250,12 @@ function ArticlePageContent() {
                       } as never);
                       localStorage.setItem("newssphere_reading_logs", JSON.stringify(logs));
                     }
+                    const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
+                    fetch(`${apiBase}/api/reading-logs`, {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ article_id: article.id, mode: readingMode, duration_seconds: 120 }),
+                    }).catch(() => null);
                     setIsRead(true);
                   } catch {
                     // ignore

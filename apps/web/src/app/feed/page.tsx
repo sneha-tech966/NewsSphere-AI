@@ -75,6 +75,12 @@ export default function FeedPage() {
         : [...list, { collection: "UPSC", article }];
       localStorage.setItem("newssphere_saved_articles", JSON.stringify(updated));
       setSavedIds(updated.map((i) => i.article.id));
+      const apiBase = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").trim().replace(/\/+$/, "");
+      fetch(`${apiBase}/api/bookmarks/toggle`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ article_id: article.id, collection_name: "UPSC" }),
+      }).catch(() => null);
     } catch {
       // ignore
     }
