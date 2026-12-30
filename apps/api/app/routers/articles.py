@@ -26,6 +26,8 @@ DEFAULT_LIVE_FEEDS = [
     ("The Hindu Opinion", "https://www.thehindu.com/opinion/feeder/default.rss"),
     ("The Hindu Editorial", "https://www.thehindu.com/opinion/editorial/feeder/default.rss"),
     ("MIT Technology Review AI", "https://www.technologyreview.com/topic/artificial-intelligence/feed"),
+    ("BBC Hindi", "https://feeds.bbci.co.uk/hindi/rss.xml"),
+    ("BBC Marathi", "https://feeds.bbci.co.uk/marathi/rss.xml"),
 ]
 
 

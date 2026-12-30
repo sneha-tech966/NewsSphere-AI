@@ -98,10 +98,10 @@ export function LandingSections() {
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-wider text-[#0A5CFF]">
-              How it works
+              {t.howItWorksEyebrow}
             </span>
             <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-[#0B1F4D] sm:text-4xl">
-              From headline to lasting understanding in 3 steps
+              {t.howItWorksTitle}
             </h2>
           </div>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">

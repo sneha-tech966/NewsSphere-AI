@@ -18,6 +18,8 @@ export const TRANSLATIONS: Record<
     heroCtaSecondary: string;
     heroFootnote: string;
     // Landing Sections
+    howItWorksEyebrow: string;
+    howItWorksTitle: string;
     readingModesEyebrow: string;
     readingModesTitle: string;
     readingModesSubtitle: string;
@@ -83,6 +85,8 @@ export const TRANSLATIONS: Record<
     heroCtaPrimary: "Start reading free",
     heroCtaSecondary: "See how it works",
     heroFootnote: "English, Hindi & Marathi · Audio narration · Zero-noise reading",
+    howItWorksEyebrow: "How it works",
+    howItWorksTitle: "From headline to lasting understanding in 3 steps",
     readingModesEyebrow: "Reading Modes",
     readingModesTitle: "Read at the depth your day allows",
     readingModesSubtitle:
@@ -147,6 +151,8 @@ export const TRANSLATIONS: Record<
     heroCtaPrimary: "मुफ़्त पढ़ना शुरू करें",
     heroCtaSecondary: "जानें यह कैसे काम करता है",
     heroFootnote: "अंग्रेज़ी, हिन्दी और मराठी · ऑडियो वर्णन · शांत पठन अनुभव",
+    howItWorksEyebrow: "यह कैसे काम करता है",
+    howItWorksTitle: "सुर्खी से स्थायी समझ तक, 3 आसान चरणों में",
     readingModesEyebrow: "पठन मोड",
     readingModesTitle: "अपने समय के अनुसार गहराई से पढ़ें",
     readingModesSubtitle:
@@ -211,6 +217,8 @@ export const TRANSLATIONS: Record<
     heroCtaPrimary: "मोफत वाचन सुरू करा",
     heroCtaSecondary: "हे कसे कार्य करते ते पहा",
     heroFootnote: "इंग्रजी, हिंदी आणि मराठी · ऑडिओ कथन · शांत वाचन अनुभव",
+    howItWorksEyebrow: "हे कसे कार्य करते",
+    howItWorksTitle: "मथळ्यापासून सखोल समजापर्यंत ३ सोप्या पायऱ्यांमध्ये",
     readingModesEyebrow: "वाचन मोड",
     readingModesTitle: "तुमच्या वेळेनुसार सखोल वाचा",
     readingModesSubtitle:
